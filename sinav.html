@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İngilizce Kelime ve Dil Bilgisi Sınavı</title>
+    <style>
+        /* CSS Başlangıcı */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .quiz-container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 600px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #007bff;
+            margin-bottom: 20px;
+        }
+
+        #score-display {
+            text-align: right;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        #question-text {
+            font-size: 1.4em;
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: #eaf4ff;
+            border-radius: 5px;
+            border-left: 5px solid #007bff;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background-color: #f0f0f0;
+            color: #333;
+            border: 2px solid #ccc;
+            padding: 15px;
+            text-align: left;
+            font-size: 1.1em;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #e0e0e0;
+            border-color: #aaa;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .correct {
+            background-color: #28a745 !important;
+            color: white !important;
+            border-color: #218838 !important;
+            font-weight: bold;
+        }
+
+        .incorrect {
+            background-color: #dc3545 !important;
+            color: white !important;
+            border-color: #c82333 !important;
+        }
+
+        #feedback-area {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 1.2em;
+            min-height: 25px;
+        }
+
+        #next-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            font-size: 1.2em;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        #next-btn:hover {
+            background-color: #218838;
+        }
+
+        /* Sonuç Ekranı CSS'i */
+        #result-screen {
+            text-align: center;
+        }
+
+        #result-screen h3 {
+            color: #007bff;
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+
+        #restart-btn {
+            background-color: #007bff;
+        }
+
+        #restart-btn:hover {
+            background-color: #0056b3;
+        }
+        /* CSS Bitişi */
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h2 id="quiz-title">İngilizce Yarışması</h2>
+    
+    <div id="quiz-main">
+        <div id="score-display">Soru: 1/15 | Puan: 0</div>
+        
+        <div id="question-text">Soru buraya gelecek...</div>
+        
+        <div class="options-container" id="options">
+            <button class="option-btn" data-index="0"></button>
+            <button class="option-btn" data-index="1"></button>
+            <button class="option-btn" data-index="2"></button>
+            <button class="option-btn" data-index="3"></button>
+        </div>
+        
+        <div id="feedback-area"></div>
+        
+        <button id="next-btn" disabled>Sonraki Soru</button>
+    </div>
+    
+    <div id="result-screen" style="display:none;">
+        <h3>Sınav Tamamlandı!</h3>
+        <p id="final-score" style="font-size: 1.5em; font-weight: bold;">Toplam Puanınız: 0 / 15</p>
+        <button id="restart-btn" class="option-btn">Tekrar Başla</button>
+    </div>
+
+</div>
+
+<script>
+    // JavaScript Başlangıcı
+
+    // 1. SORU BANKASI (15 Soru) - PDF içeriğine ve A2 seviyesine göre güncellenmiştir.
+    const questions = [
+        // Simple Present / Daily Routine (Günlük Rutin)
+        { 
+            question: "I usually ___ at six thirty in the morning.", 
+            options: ["getting up", "get up", "got up", "get"], 
+            answer: "get up" 
+        },
+        { 
+            question: "He never ___ his phone during the meeting.", 
+            options: ["check", "checks", "is checking", "checked"], 
+            answer: "checks" 
+        },
+        // Present Continuous (Şimdiki Zaman)
+        { 
+            question: "Please be quiet. The baby ___ now.", 
+            options: ["sleeps", "slept", "is sleeping", "is asleep"], 
+            answer: "is asleep" 
+        }, 
+        { 
+            question: "They ___ for a walk in the park right now.", 
+            options: ["go", "are going", "goes", "went"], 
+            answer: "are going" 
+        },
+        // Collocations (Kelimelerin Birlikte Kullanımı)
+        { 
+            question: "I like to chat ___ social media with my friends.", 
+            options: ["at", "for", "on", "to"], 
+            answer: "on" 
+        },
+        { 
+            question: "Let's ___ a break. We've been working for hours.", 
+            options: ["make", "have", "do", "take"], 
+            answer: "take" 
+        },
+        { 
+            question: "They went ___ in the mountains last summer.", 
+            options: ["jogging", "hiking", "swimming", "karate"], 
+            answer: "hiking" 
+        },
+        // Simple Past (Basit Geçmiş Zaman)
+        { 
+            question: "We ___ home late last night.", 
+            options: ["get", "got", "getting", "is getting"], 
+            answer: "got" 
+        },
+        { 
+            question: "I wish I could ___ a musical instrument.", 
+            options: ["play", "to play", "playing", "played"], 
+            answer: "play" 
+        },
+        // Vocabulary Definitions (Kelime Anlamları)
+        { 
+            question: "A 'break' at work is a time when you stop working and ___.", 
+            options: ["eat dinner", "relax for a short while", "go home", "clean the house"], 
+            answer: "relax for a short while" 
+        },
+        { 
+            question: "People who live in a particular area are known as the '___'.", 
+            options: ["dependents", "next of kin", "locals", "spectators"], 
+            answer: "locals" 
+        },
+        // Countable/Uncountable Nouns (Sayılabilir/Sayılmaz İsimler)
+        { 
+            question: "I need to buy a pair of new ___ to cut the paper.", 
+            options: ["scissor", "scissors", "scissorings", "scissoring"], 
+            answer: "scissors" 
+        },
+        // Modal Verbs (Can/Could/Must)
+        { 
+            question: "You look stressed. You ___ take a day off.", 
+            options: ["can", "should", "mustn't", "are"], 
+            answer: "should" 
+        },
+        // Frequency Adverbs (Sıklık Zarfları)
+        { 
+            question: "I visit my grandparents ___ a year.", 
+            options: ["once or twice", "once for twice", "always", "usually"], 
+            answer: "once or twice" 
+        },
+        // Phrasal Verbs (Öbek Fiiller)
+        { 
+            question: "If you ___ , you stay awake longer than usual.", 
+            options: ["get home", "eat out", "stay up", "wake up"], 
+            answer: "stay up" 
+        }
+    ];
+
+    // 2. DOM Öğeleri ve Değişkenler
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options');
+    const optionButtons = document.querySelectorAll('.option-btn');
+    const feedbackArea = document.getElementById('feedback-area');
+    const nextButton = document.getElementById('next-btn');
+    const scoreDisplay = document.getElementById('score-display');
+    const quizMain = document.getElementById('quiz-main');
+    const resultScreen = document.getElementById('result-screen');
+    const finalScore = document.getElementById('final-score');
+    const restartButton = document.getElementById('restart-btn');
+
+    // 3. Fonksiyonlar
+
+    // Sınavı Başlat / Sıfırla
+    function startQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        quizMain.style.display = 'block';
+        resultScreen.style.display = 'none';
+        loadQuestion();
+    }
+
+    // Soruyu Ekrana Yükle
+    function loadQuestion() {
+        // Eğer 15 soru bittiyse, sonuç ekranını göster.
+        if (currentQuestionIndex >= questions.length) {
+            showResults();
+            return;
+        }
+
+        const currentQuestion = questions[currentQuestionIndex];
+        
+        // Ekran güncellemeleri
+        questionText.textContent = currentQuestion.question;
+        scoreDisplay.textContent = `Soru: ${currentQuestionIndex + 1}/${questions.length} | Puan: ${score}`;
+        feedbackArea.textContent = '';
+        nextButton.disabled = true;
+        answered = false;
+
+        // Seçenek butonlarını yükle ve sıfırla
+        optionButtons.forEach((button, index) => {
+            button.textContent = currentQuestion.options[index];
+            button.classList.remove('correct', 'incorrect');
+            button.disabled = false;
+            button.onclick = () => checkAnswer(button, currentQuestion.answer);
+        });
+    }
+
+    // Cevabı Kontrol Et
+    function checkAnswer(selectedButton, correctAnswer) {
+        if (answered) return; // Zaten cevaplanmışsa bir daha işlem yapma
+        answered = true;
+        
+        const selectedOption = selectedButton.textContent;
+        
+        // Tüm butonları devre dışı bırak
+        optionButtons.forEach(btn => btn.disabled = true);
+
+        if (selectedOption === correctAnswer) {
+            score++;
+            feedbackArea.textContent = "✅ Doğru Cevap!";
+            selectedButton.classList.add('correct');
+        } else {
+            feedbackArea.textContent = "❌ Yanlış Cevap. Doğrusu: " + correctAnswer;
+            selectedButton.classList.add('incorrect');
+            // Doğru cevabı işaretle
+            optionButtons.forEach(btn => {
+                if (btn.textContent === correctAnswer) {
+                    btn.classList.add('correct');
+                }
+            });
+        }
+        
+        // Sonraki soru butonunu aktif et ve puanı güncelle
+        nextButton.disabled = false;
+        scoreDisplay.textContent = `Soru: ${currentQuestionIndex + 1}/${questions.length} | Puan: ${score}`;
+    }
+
+    // Sonuçları Göster
+    function showResults() {
+        quizMain.style.display = 'none';
+        resultScreen.style.display = 'block';
+        finalScore.textContent = `Toplam Puanınız: ${score} / ${questions.length}`;
+        document.getElementById('quiz-title').textContent = "Sınav Sonucu";
+    }
+
+    // Olay Dinleyicileri
+    nextButton.addEventListener('click', () => {
+        currentQuestionIndex++;
+        loadQuestion();
+    });
+
+    restartButton.addEventListener('click', () => {
+        document.getElementById('quiz-title').textContent = "İngilizce Yarışması";
+        startQuiz();
+    });
+
+    // Sayfa Yüklendiğinde Başlat
+    startQuiz();
+
+    // JavaScript Bitişi
+</script>
+</body>
+</html>
